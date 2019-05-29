@@ -107,7 +107,7 @@ public class Main extends Activity {
     private UsbIso usbIso;
     public static boolean camIsOpen;
     private boolean backgroundJobActive;
-    public ImageView imageView;
+
     public Bitmap bmp = null;
 
     public boolean bildaufnahme = false;
@@ -125,6 +125,7 @@ public class Main extends Activity {
     public Button settingsButtonOverview;
     public Button stopStreamButton;
 
+    public ImageView imageView;
     ImageButton iB;
     TextView tv;
     Date date;
@@ -145,7 +146,7 @@ public class Main extends Activity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.layout_main);
+        setContentView(R.layout.new_layout_main);
         tv = (TextView) findViewById(R.id.textDarstellung);
 
 
@@ -168,7 +169,7 @@ public class Main extends Activity {
                 popup.show();//showing popup menu
             }
         });//closing the setOnClickListener method
-        settingsButtonOverview.getBackground().setAlpha(64);  // 25% transparent
+        settingsButtonOverview.getBackground().setAlpha(200);  // 25% transparent
 
 
 
@@ -188,6 +189,27 @@ public class Main extends Activity {
         startActivity(intent);
     }
 
+    public void viewPrivatePolicy(View view) {
+        // TODO Auto-generated method stub
+        Intent intent = new Intent(getApplicationContext(),
+                PrivacyPolicyActivity.class);
+        startActivity(intent);
+    }
+
+    public void viewReadme (View view) {
+        // TODO Auto-generated method stub
+        Intent intent = new Intent(getApplicationContext(),
+                ReadMeActivity.class);
+        startActivity(intent);
+    }
+
+    public void viewReadme (MenuItem item) {
+        // TODO Auto-generated method stub
+        Intent intent = new Intent(getApplicationContext(),
+                ReadMeActivity.class);
+        startActivity(intent);
+    }
+
 
     public void editCameraSettings (MenuItem item) {
         stf.startEditSave();
@@ -196,11 +218,10 @@ public class Main extends Activity {
     public void restoreCameraSettings (MenuItem item) {
         stf.restoreValuesFromFile();
     }
-    public void viewReadme (MenuItem item) {
-        tv = (TextView) findViewById(R.id.textDarstellung);
-        tv.setText(getString(R.string.readme));
-    }
 
+    public void restoreCameraSettings (View view) {
+        stf.restoreValuesFromFile();
+    }
 
 
     public void searchTheCamera(MenuItem item) {
@@ -260,205 +281,105 @@ public class Main extends Activity {
         }
     }
 
+    public void searchTheCamera(View view) {
+        camDevice = null;
+        try {
+            findCam();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
 
-    public void kamera_video(MenuItem item){
+        if (camDevice != null) {
+            int a;
+            PendingIntent permissionIntent = PendingIntent.getBroadcast(this, 0, new Intent(ACTION_USB_PERMISSION), 0);
+            // IntentFilter filter = new IntentFilter(ACTION_USB_PERMISSION);
+            // registerReceiver(mUsbReceiver, filter);
+            usbManager.requestPermission(camDevice, permissionIntent);
+            while (!usbManager.hasPermission(camDevice)) {
+                long time0 = System.currentTimeMillis();
+                for (a = 0; a < 10; a++) {
+                    while (System.currentTimeMillis() - time0 < 1000) {
+                        if (usbManager.hasPermission(camDevice)) break;
+                    }
+                }
+                if (usbManager.hasPermission(camDevice)) break;
+                if ( a >= 10) break;
+            }
 
-        if (camDevice == null) {
+            if (usbManager.hasPermission(camDevice)) {
+
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        //tv = (TextView) findViewById(R.id.textDarstellung);
+                        //tv.setText("A camera has been found.");
+                        displayMessage("A camera has been found.");
+                    }
+                });
+
+
+            } else {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                       // tv = (TextView) findViewById(R.id.textDarstellung);
+                        // tv.setText("A camera is connected to your Android Device");
+                        displayMessage("A camera is connected to your Android Device");
+                    }
+                });
+            }
+
+        } else {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    //tv = (TextView) findViewById(R.id.textDarstellung);
+                    //tv.setText("No camera found\nSolutions:\n- Connect a camera and try again ...");
+                    displayMessage("No camera found\nSolutions:\n- Connect a camera and try again ...");
+
+                }
+            });
+        }
+    }
+
+
+
+    public void kamera_video(View view){
+
+
+        if (camFormatIndex == 0 || camFrameIndex == 0 ||camFrameInterval == 0 ||packetsPerRequest == 0 ||maxPacketSize == 0 ||imageWidth == 0 || activeUrbs == 0 ) {
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
                     tv = (TextView) findViewById(R.id.textDarstellung);
-                    tv.setText("No camera connected.");
-                }
+                    tv.setText("Values for the camera not correctly setted !!\nPlease set up the values for the Camera first.\nTo Set Up the Values press the Settings Button and click on 'Set up with Uvc Values' or 'Edit / Save / Restor' and 'Edit Save'");  }
             });
-        }
-        else {
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    setContentView(R.layout.layout_video);
-                    imageView = (ImageView) findViewById(R.id.imageView);
-                    // Start onClick Listener method
-                    startStream = (Button) findViewById(R.id.startStream);
-                    startStream.setOnClickListener(new View.OnClickListener() {
+        } else {
 
-                        @Override
-                        public void onClick(View view) {
-                            //Creating the instance of PopupMenu
-                            PopupMenu popup = new PopupMenu(Main.this, startStream);
-                            //Inflating the Popup using xml file
-                            popup.getMenuInflater().inflate(R.menu.popup_menu, popup.getMenu());
+            // TODO Auto-generated method stub
+            Intent intent = new Intent(getApplicationContext(),
+                    StartTheStreamActivity.class);
 
-                            //registering popup with OnMenuItemClickListener
-                            popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
-                                public boolean onMenuItemClick(MenuItem item) {
-                                    // Toast.makeText(Main.this,"Auswahl von: " + item.getTitle(),Toast.LENGTH_SHORT).show();
-                                    return true;
-                                }
-                            });
-                            popup.show();//showing popup menu
-                        }
-                    });//closing the setOnClickListener method
+            Bundle bundle=new Bundle();
+            bundle.putInt("camStreamingAltSetting",camStreamingAltSetting);
+            bundle.putString("videoformat",videoformat);
+            bundle.putInt("camFormatIndex",camFormatIndex);
+            bundle.putInt("imageWidth",imageWidth);
+            bundle.putInt("imageHeight",imageHeight);
+            bundle.putInt("camFrameIndex",camFrameIndex);
+            bundle.putInt("camFrameInterval",camFrameInterval);
+            bundle.putInt("packetsPerRequest",packetsPerRequest);
+            bundle.putInt("maxPacketSize",maxPacketSize);
+            bundle.putInt("activeUrbs",activeUrbs);
 
-                    startStream.getBackground().setAlpha(180);  // 25% transparent
+            intent.putExtra("bun",bundle);
+            startActivity(intent);
 
-
-
-                    settingsButton = (Button) findViewById(R.id.settingsButton);
-                    settingsButton.setOnClickListener(new View.OnClickListener() {
-                        @Override
-                        public void onClick(View view) {
-                            //Creating the instance of PopupMenu
-                            PopupMenu popup = new PopupMenu(Main.this, settingsButton);
-                            //Inflating the Popup using xml file
-                            popup.getMenuInflater().inflate(R.menu.camera_setting_stream, popup.getMenu());
-
-                            //registering popup with OnMenuItemClickListener
-                            popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
-                                public boolean onMenuItemClick(MenuItem item) {
-                                    //  Toast.makeText(Main.this,"Auswahl von: " + item.getTitle(),Toast.LENGTH_SHORT).show();
-                                    return true; }
-                            });
-                            popup.show();//showing popup menu
-                        }
-                    });//closing the setOnClickListener method
-                    settingsButton.getBackground().setAlpha(150);  // 60% transparent
-
-
-                    iB = (ImageButton) findViewById(R.id.Bildaufnahme);
-                    final MediaPlayer mp2 = MediaPlayer.create(Main.this, R.raw.sound2);
-                    final MediaPlayer mp1 = MediaPlayer.create(Main.this, R.raw.sound1);
-                    iB.setOnLongClickListener(new View.OnLongClickListener() {
-                        @Override
-                        public boolean onLongClick(View view) {
-                            mp2.start();
-                            hoheAuflösung();
-                            return true;
-                        }
-                    });
-                    iB.setOnClickListener(new View.OnClickListener() {
-                        @Override
-                        public void onClick(View view) {
-                            mp1.start();
-                            BildaufnahmeButtonClickEvent();
-                        }
-                    });
-
-                    iB.setEnabled(false);
-                    iB.setAlpha(20); // 95% transparent
-
-                    stopStreamButton = (Button) findViewById(R.id.stopKameraknopf);
-                    stopStreamButton.getBackground().setAlpha(20);  // 95% transparent
-                    ((Button)findViewById(R.id.stopKameraknopf)).setEnabled(false);
-
-                }
-            });
         }
 
 
-    }
-
-    public void returnToConfigScreen(MenuItem item) {
-
-        stopKamera = true;
-        runningStream = null;
-        runningTransfer = null;
-        setContentView(R.layout.layout_main);
-        //imageView = (ImageView) findViewById(R.id.imageView);
-
-        tv = (TextView) findViewById(R.id.textDarstellung);
-        tv.setText("Hallo, Bitte Kamera anschließen");
-
-
-        settingsButtonOverview = (Button) findViewById(R.id.einstellungen);
-        settingsButtonOverview.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                //Creating the instance of PopupMenu
-                PopupMenu popup = new PopupMenu(Main.this, settingsButtonOverview);
-                //Inflating the Popup using xml file
-                popup.getMenuInflater().inflate(R.menu.camera_settings, popup.getMenu());
-
-                //registering popup with OnMenuItemClickListener
-                popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
-                    public boolean onMenuItemClick(MenuItem item) {
-                        //  Toast.makeText(Main.this,"Auswahl von: " + item.getTitle(),Toast.LENGTH_SHORT).show();
-                        return true; }
-                });
-                popup.show();//showing popup menu
-            }
-        });//closing the setOnClickListener method
-
-
-
-
 
     }
-
-
-    public void changePackets(MenuItem item) {
-        stopKamera = true;
-        runningStream = null;
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle(String.format("PacketsPerRequest = %d (Select the number of Packets in each Request Block.", packetsPerRequest));
-
-// Set up the input
-        final EditText input = new EditText(this);
-// Specify the type of input expected; this, for example, sets the input as a password, and will mask the text
-        input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_NORMAL);
-        builder.setView(input);
-
-// Set up the buttons
-        builder.setPositiveButton("OK", new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                if (input.getText().toString().isEmpty() == false)  packetsPerRequest = Integer.parseInt(input.getText().toString());
-
-            }
-        });
-        builder.setNegativeButton("Cancel", new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                dialog.cancel();
-            }
-        });
-
-        builder.show();
-    }
-
-    public void changeUrbs(MenuItem item) {
-        stopKamera = true;
-        runningStream = null;
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle(String.format("activeURBs = %d (Select the number of Requests running in paralell order.", activeUrbs));
-
-// Set up the input
-        final EditText input = new EditText(this);
-// Specify the type of input expected; this, for example, sets the input as a password, and will mask the text
-        input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_NORMAL);
-        builder.setView(input);
-
-// Set up the buttons
-        builder.setPositiveButton("OK", new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                if (input.getText().toString().isEmpty() == false)  activeUrbs = Integer.parseInt(input.getText().toString());
-
-            }
-        });
-        builder.setNegativeButton("Cancel", new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                dialog.cancel();
-            }
-        });
-
-        builder.show();
-
-
-
-    }
-
 
 
     public void beenden(MenuItem item) {
@@ -531,6 +452,80 @@ public class Main extends Activity {
 
 
     public void isoRead(MenuItem item) {
+
+        if (camDevice == null) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    tv = (TextView) findViewById(R.id.textDarstellung);
+                    tv.setText("No Camera connected.");  }
+            });
+            return;
+        } else if (camFormatIndex == 0 || camFrameIndex == 0 ||camFrameInterval == 0 ||packetsPerRequest == 0 ||maxPacketSize == 0 ||imageWidth == 0 || activeUrbs == 0 ) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    tv = (TextView) findViewById(R.id.textDarstellung);
+                    tv.setText("Values for the camera not correctly setted !!\nPlease set up the values for the Camera first.\nTo Set Up the Values press the Settings Button and click on 'Set up with Uvc Values' or 'Edit / Save / Restor' and 'Edit Save'");  }
+            });
+        }
+
+        else {
+
+
+            if (!usbManager.hasPermission(camDevice)) {
+                int a;
+                PendingIntent permissionIntent = PendingIntent.getBroadcast(this, 0, new Intent(ACTION_USB_PERMISSION), 0);
+                // IntentFilter filter = new IntentFilter(ACTION_USB_PERMISSION);
+                // registerReceiver(mUsbReceiver, filter);
+                usbManager.requestPermission(camDevice, permissionIntent);
+                while (!usbManager.hasPermission(camDevice)) {
+                    long time0 = System.currentTimeMillis();
+                    for (a = 0; a < 10; a++) {
+                        while (System.currentTimeMillis() - time0 < 1000) {
+                            if (usbManager.hasPermission(camDevice)) break;
+                        }
+                    }
+                    if (usbManager.hasPermission(camDevice)) break;
+                    if ( a >= 10) break;
+                }
+            }
+
+            try {
+                closeCameraDevice();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+
+            try {
+                openCam(true);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            if (camIsOpen) {
+                if (runningTransfer != null) {
+                    return;
+                }
+
+
+
+                runningTransfer = new IsochronousRead1(this, this);
+                runningTransfer.start();
+            } else {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        tv = (TextView) findViewById(R.id.textDarstellung);
+                        tv.setText("Failed to initialize the camera device.");
+                    }
+                });
+
+            }
+        }
+    }
+
+    public void isoRead(View view) {
 
         if (camDevice == null) {
             runOnUiThread(new Runnable() {
@@ -665,10 +660,13 @@ public class Main extends Activity {
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                setContentView(R.layout.layout_main);
+                //setContentView(R.layout.new_layout_main);
                 tv = (TextView) findViewById(R.id.textDarstellung);
                 tv.setSingleLine(false);
                 tv.setText(stringBuilder.toString());
+                tv.bringToFront();
+
+                /*
                 settingsButtonOverview = (Button) findViewById(R.id.einstellungen);
                 settingsButtonOverview.setOnClickListener(new View.OnClickListener() {
                     @Override
@@ -687,6 +685,8 @@ public class Main extends Activity {
                         popup.show();//showing popup menu
                     }
                 });//closing the setOnClickListener method
+
+                */
             }
         });
 
@@ -1502,7 +1502,7 @@ public class Main extends Activity {
                 }
                 submitActiveUrbs();
 
-                final int time = 10000;
+                final int time = 5000;
                 int cnt = 0;
                 stringBuilder = new StringBuilder();
                 stringBuilder.append("Controlltransfer:\n");
@@ -1518,6 +1518,7 @@ public class Main extends Activity {
                                 public void run() {
                                     tv = (TextView) findViewById(R.id.textDarstellung);
                                     tv.setText(String.format("The camera stream will be read out for %d Seconds\nLasting seconds: ",(time/1000), (time/1000))+((System.currentTimeMillis()-startTime)/1000));
+                                    //displayMessage(String.format("The camera stream will be read out for %d Seconds\nLasting seconds: ",(time/1000), (time/1000))+((System.currentTimeMillis()-startTime)/1000));
                                 }
                             });
                             try {
@@ -1628,6 +1629,7 @@ public class Main extends Activity {
                     @Override
                     public void run() {
                         tv.setText(stringBuilder.toString());
+
                     }
                 });
                 runningTransfer = null;
