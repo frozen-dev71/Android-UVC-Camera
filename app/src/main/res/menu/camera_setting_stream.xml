@@ -2,23 +2,16 @@
     xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
+        android:id="@+id/lowerRes"
+        android:title="Lower Resolution"
+        android:onClick="lowerResolutionClickButtonEvent"
+        />
+
+
+    <item
         android:id="@+id/returnToConfigScreen"
         android:onClick="returnToConfigScreen"
         android:title="Return To Configuration Sreen" />
-
-
-
-    <item
-        android:id="@+id/changeThePacketsPerRequest"
-        android:onClick="changePackets"
-        android:title="Edit the PacketsPerRequest" />
-
-
-    <item
-        android:id="@+id/changeTheActiveUrbs"
-        android:onClick="changeUrbs"
-        android:title="Edit the ActiveURBs" />
-
 
 
 
