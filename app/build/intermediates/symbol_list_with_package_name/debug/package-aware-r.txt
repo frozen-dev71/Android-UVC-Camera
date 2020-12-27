@@ -1489,6 +1489,7 @@ id forever
 id four
 id frameInt
 id frameinterval
+id fullscreen_video_view
 id gain
 id gamma
 id generated_room_id
@@ -1557,6 +1558,7 @@ id mini
 id mini_fab
 id motion_base
 id multiply
+id native_Only_Manual
 id navigation_header_container
 id never
 id none
@@ -1576,6 +1578,7 @@ id pathRelative
 id percent
 id percentage
 id pin
+id pip_video_view
 id position
 id postLayout
 id power_line_frequency
@@ -1849,6 +1852,7 @@ layout select_dialog_singlechoice_material
 layout set_up_the_device_configuration
 layout set_up_the_device_layout_main
 layout set_up_the_device_manual_automatic
+layout set_up_the_device_move_to_native
 layout stf_select_active_urbs
 layout stf_select_max_package_layout
 layout support_simple_spinner_dropdown_item
