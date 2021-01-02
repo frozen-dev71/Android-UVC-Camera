@@ -1393,6 +1393,7 @@ id button_call_flip_vertical
 id button_call_switch_camera
 id button_call_toggle_mic
 id button_cancel
+id button_delete
 id button_ok
 id buttons_call_container
 id buttons_call_container_usb
@@ -1735,6 +1736,7 @@ id uthree
 id utwo
 id v_guideline1
 id v_line
+id v_line_20
 id videoProbeCommit
 id videoView
 id video_fragment_container
